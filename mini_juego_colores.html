@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini Juego de Colores</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f8ff;
+            text-align: center;
+            padding: 20px;
+        }
+        h1 { color: #333; }
+        #contenedor-colores {
+            display: flex; flex-wrap: wrap; justify-content: center; margin-top: 20px;
+        }
+        .color-btn {
+            width: 130px; height: 130px; border-radius: 20px;
+            margin: 10px; cursor: pointer; border: 4px solid #fff;
+            transition: transform 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .color-btn:hover { transform: scale(1.1); }
+        #instruccion, #puntos, #nivel, #tiempo {
+            font-size: 24px; font-weight: bold; margin: 10px;
+        }
+        #game-over { font-size: 30px; color: red; display: none; margin-top:20px; }
+        #reiniciar {
+            padding: 12px 25px; font-size: 20px; border: none; border-radius: 12px;
+            background: #4CAF50; color: white; cursor: pointer; display: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎮 Mini Juego de Colores</h1>
+
+    <div id="nivel">Nivel: 1</div>
+    <div id="puntos">Puntos: 0</div>
+    <div id="tiempo">Tiempo: 15</div>
+
+    <p id="instruccion">Toca el color correcto</p>
+    <div id="contenedor-colores"></div>
+
+    <p id="game-over">¡Juego Terminado! 😢</p>
+    <button id="reiniciar" onclick="reiniciarJuego()">Jugar de nuevo</button>
+
+    <script>
+        const colores = [
+            { nombre: "Rojo", codigo: "#FF4C4C" },
+            { nombre: "Azul", codigo: "#4C6BFF" },
+            { nombre: "Amarillo", codigo: "#FFEB3B" },
+            { nombre: "Verde", codigo: "#4CAF50" },
+            { nombre: "Naranja", codigo: "#FFA726" },
+            { nombre: "Morado", codigo: "#9C27B0" }
+        ];
+
+        let colorCorrecto = null;
+        let puntos = 0;
+        let nivel = 1;
+        let tiempo = 15;
+        let timer;
+
+        function iniciarJuego() {
+            crearBotones();
+            nuevaRonda();
+            iniciarTiempo();
+        }
+
+        function crearBotones() {
+            const contenedor = document.getElementById("contenedor-colores");
+            contenedor.innerHTML = "";
+
+            colores.forEach((c) => {
+                const btn = document.createElement("div");
+                btn.className = "color-btn";
+                btn.style.background = c.codigo;
+                btn.onclick = () => verificar(c.nombre);
+                contenedor.appendChild(btn);
+            });
+        }
+
+        function nuevaRonda() {
+            const random = Math.floor(Math.random() * colores.length);
+            colorCorrecto = colores[random].nombre;
+            document.getElementById("instruccion").innerText = `Toca el color: ${colorCorrecto}`;
+        }
+
+        function verificar(nombre) {
+            if (nombre === colorCorrecto) {
+                puntos += 10;
+                document.getElementById("puntos").innerText = `Puntos: ${puntos}`;
+
+                if (puntos % 50 === 0) {
+                    nivel++;
+                    document.getElementById("nivel").innerText = `Nivel: ${nivel}`;
+                    tiempo += 5;
+                }
+
+                nuevaRonda();
+            }
+        }
+
+        function iniciarTiempo() {
+            timer = setInterval(() => {
+                tiempo--;
+                document.getElementById("tiempo").innerText = `Tiempo: ${tiempo}`;
+
+                if (tiempo <= 0) { terminarJuego(); }
+            }, 1000);
+        }
+
+        function terminarJuego() {
+            clearInterval(timer);
+            document.getElementById("game-over").style.display = "block";
+            document.getElementById("reiniciar").style.display = "inline-block";
+        }
+
+        function reiniciarJuego() {
+            puntos = 0;
+            nivel = 1;
+            tiempo = 15;
+
+            document.getElementById("game-over").style.display = "none";
+            document.getElementById("reiniciar").style.display = "none";
+            document.getElementById("puntos").innerText = "Puntos: 0";
+            document.getElementById("nivel").innerText = "Nivel: 1";
+            document.getElementById("tiempo").innerText = "Tiempo: 15";
+
+            iniciarJuego();
+        }
+
+        iniciarJuego();
+    </script>
+</body>
+</html>
